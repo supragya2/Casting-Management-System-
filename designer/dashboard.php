@@ -1,13 +1,32 @@
 <?php
 session_start();
 include('../config.php');
+require_once('../admin/init_schema.php');
+ensureAdminSchema($conn);
 
 if (!isset($_SESSION['role']) || $_SESSION['role'] != 'designer') {
     header("Location: ../login.php");
     exit;
 }
 
-$id = $_SESSION['user_id'];
+$id = (int)$_SESSION['user_id'];
+
+// Handle quick toggle for accepting model applications
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['toggle_accepting'])) {
+    $newVal = ((int)($_POST['accepting_applications'] ?? 0) === 1) ? 1 : 0;
+    $stmt = mysqli_prepare($conn, "UPDATE designer SET accepting_applications = ? WHERE designer_id = ?");
+    if ($stmt) {
+        mysqli_stmt_bind_param($stmt, 'ii', $newVal, $id);
+        mysqli_stmt_execute($stmt);
+        mysqli_stmt_close($stmt);
+    }
+    header("Location: dashboard.php");
+    exit;
+}
+
+$meRes = mysqli_query($conn, "SELECT accepting_applications FROM designer WHERE designer_id = $id");
+$meRow = $meRes ? mysqli_fetch_assoc($meRes) : null;
+$isAccepting = !$meRow || !isset($meRow['accepting_applications']) || (int)$meRow['accepting_applications'] === 1;
 
 $result = mysqli_query($conn, "SELECT COUNT(*) AS total FROM design WHERE designer_id = $id");
 $row = mysqli_fetch_assoc($result);
@@ -20,6 +39,9 @@ $invite_count = $row['total'];
 $result = mysqli_query($conn, "SELECT COUNT(*) AS total FROM request WHERE designer_id = $id AND status = 'pending'");
 $row = mysqli_fetch_assoc($result);
 $pending_count = $row['total'];
+
+$result = mysqli_query($conn, "SELECT COUNT(*) AS total FROM bookings WHERE designer_id = $id AND status = 'confirmed'");
+$booking_count = mysqli_fetch_assoc($result)['total'];
 
 $recent = mysqli_query($conn, "
     SELECT r.*, m.model_name, d.design_name
@@ -44,10 +66,30 @@ $recent = mysqli_query($conn, "
         <p>Here's what's happening with your designs and casting activity.</p>
     </div>
 
+    <div class="availability-banner <?php echo $isAccepting ? 'is-open' : 'is-closed'; ?>">
+        <div>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <strong>Application Availability</strong>
+                <span class="badge <?php echo $isAccepting ? 'badge-available' : 'badge-unavailable'; ?>">
+                    <?php echo $isAccepting ? 'Accepting Applications' : 'Not Accepting'; ?>
+                </span>
+            </div>
+            <p><?php echo $isAccepting ? 'Models can currently view your designs and submit requests to collaborate.' : 'New model application requests are currently paused.'; ?></p>
+        </div>
+        <form method="POST">
+            <input type="hidden" name="toggle_accepting" value="1">
+            <input type="hidden" name="accepting_applications" value="<?php echo $isAccepting ? 0 : 1; ?>">
+            <button type="submit" class="btn btn-sm <?php echo $isAccepting ? 'btn-danger' : 'btn-accept'; ?>">
+                <?php echo $isAccepting ? 'Pause Applications' : 'Start Accepting'; ?>
+            </button>
+        </form>
+    </div>
+
     <div class="stat-row">
         <div class="stat-card"><div class="num"><?php echo $design_count; ?></div><div class="label">Designs uploaded</div></div>
         <div class="stat-card"><div class="num"><?php echo $invite_count; ?></div><div class="label">Invitations sent</div></div>
         <div class="stat-card"><div class="num"><?php echo $pending_count; ?></div><div class="label">Requests awaiting reply</div></div>
+        <div class="stat-card"><div class="num"><?php echo $booking_count; ?></div><div class="label">Confirmed bookings</div></div>
     </div>
 
     <h3 style="font-family:var(--font-serif); font-size:20px; margin-bottom:14px;">Recent requests from models</h3>

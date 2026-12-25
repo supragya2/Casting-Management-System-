@@ -73,6 +73,10 @@ $invites = mysqli_query($conn, "
                             <button name="action" value="declined" class="btn btn-sm btn-danger">Decline</button>
                         </form>
                     </div>
+                    <?php } elseif ($i['status'] == 'accepted') { ?>
+                    <div class="actions">
+                        <a href="bookings.php?designer_id=<?php echo (int)$i['designer_id']; ?>&design_id=<?php echo (int)$i['design_id']; ?>&source_type=invitation&source_id=<?php echo (int)$i['invite_id']; ?>" class="btn btn-sm btn-dark">Schedule Booking</a>
+                    </div>
                     <?php } ?>
                 </div>
             </div>

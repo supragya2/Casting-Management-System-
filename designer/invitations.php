@@ -35,7 +35,7 @@ $invites = mysqli_query($conn, "
         <div class="empty-state">You haven't invited any models yet.</div>
     <?php } else { ?>
         <table class="data-table">
-            <tr><th>Model</th><th>Design</th><th>Status</th><th>Verification</th><th>Sent</th></tr>
+            <tr><th>Model</th><th>Design</th><th>Status</th><th>Verification</th><th>Sent</th><th></th></tr>
             <?php while ($i = mysqli_fetch_assoc($invites)) { ?>
             <tr>
                 <td><a href="model_view.php?id=<?php echo $i['model_id']; ?>"><?php echo $i['model_name']; ?></a></td>
@@ -49,6 +49,11 @@ $invites = mysqli_query($conn, "
                     <?php } ?>
                 </td>
                 <td><?php echo $i['created_at']; ?></td>
+                <td>
+                    <?php if ($i['status'] === 'accepted') { ?>
+                        <a href="bookings.php?model_id=<?php echo (int)$i['model_id']; ?>&design_id=<?php echo (int)$i['design_id']; ?>&source_type=invitation&source_id=<?php echo (int)$i['invite_id']; ?>" class="btn btn-sm btn-dark">Book Shoot</a>
+                    <?php } else { echo '&mdash;'; } ?>
+                </td>
             </tr>
             <?php } ?>
         </table>

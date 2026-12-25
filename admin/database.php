@@ -10,6 +10,7 @@ $allowed_tables = [
     'design' => 'Designs Catalog',
     'photos' => 'Portfolio Photos',
     'model_availability' => 'Model Availability',
+    'bookings' => 'Shoot Bookings',
     'admin' => 'Admin Accounts'
 ];
 

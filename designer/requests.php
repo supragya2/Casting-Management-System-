@@ -67,6 +67,8 @@ $requests = mysqli_query($conn, "
                         <button name="action" value="accepted" class="btn btn-sm btn-accept">Accept</button>
                         <button name="action" value="declined" class="btn btn-sm btn-danger">Decline</button>
                     </form>
+                    <?php } elseif ($r['status'] == 'accepted') { ?>
+                        <a href="bookings.php?model_id=<?php echo (int)$r['model_id']; ?>&design_id=<?php echo (int)$r['design_id']; ?>&source_type=request&source_id=<?php echo (int)$r['request_id']; ?>" class="btn btn-sm btn-dark">Book Shoot</a>
                     <?php } else { echo "&mdash;"; } ?>
                 </td>
             </tr>

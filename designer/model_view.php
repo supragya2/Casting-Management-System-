@@ -7,13 +7,15 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] != 'designer') {
     exit;
 }
 
-$designer_id = $_SESSION['user_id'];
-$mid = $_GET['id'];
+$designer_id = (int)$_SESSION['user_id'];
+$mid = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 
 $result = mysqli_query($conn, "SELECT * FROM model WHERE model_id = $mid");
 $model = mysqli_fetch_assoc($result);
 
 $photos = mysqli_query($conn, "SELECT * FROM photos WHERE model_id = $mid");
+
+$availability = mysqli_query($conn, "SELECT * FROM model_availability WHERE model_id = $mid ORDER BY avail_date ASC, shoot_time ASC");
 
 $my_designs = mysqli_query($conn, "SELECT * FROM design WHERE designer_id = $designer_id");
 
@@ -64,6 +66,26 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
             <?php while ($p = mysqli_fetch_assoc($photos)) { ?>
                 <div class="item-card"><div class="thumb"><img src="../uploads/photos/<?php echo $p['image']; ?>"></div></div>
             <?php } ?>
+        </div>
+    <?php } ?>
+
+    <h3 style="font-family:var(--font-serif); font-size:20px; margin-bottom:14px;">Availability Schedule</h3>
+    <?php if (!$availability || mysqli_num_rows($availability) == 0) { ?>
+        <div class="empty-state" style="margin-bottom:36px;">No availability dates posted yet.</div>
+    <?php } else { ?>
+        <div class="table-wrap" style="margin-bottom:36px;">
+            <table class="data-table">
+                <tr><th>Date</th><th>Shooting Time</th><th>Location</th><th>Status</th><th>Notes</th></tr>
+                <?php while ($av = mysqli_fetch_assoc($availability)) { ?>
+                <tr>
+                    <td><strong><?php echo htmlspecialchars(date('M j, Y', strtotime($av['avail_date']))); ?></strong></td>
+                    <td><?php echo !empty($av['shoot_time']) ? htmlspecialchars(date('g:i A', strtotime($av['shoot_time']))) : '<span style="color:#999;">All day</span>'; ?></td>
+                    <td><?php echo !empty($av['location']) ? htmlspecialchars($av['location']) : '<span style="color:#999;">Flexible</span>'; ?></td>
+                    <td><span class="badge badge-<?php echo htmlspecialchars(strtolower($av['status'])); ?>"><?php echo htmlspecialchars(ucfirst($av['status'])); ?></span></td>
+                    <td><?php echo htmlspecialchars($av['limitation'] ?? ''); ?></td>
+                </tr>
+                <?php } ?>
+            </table>
         </div>
     <?php } ?>
 

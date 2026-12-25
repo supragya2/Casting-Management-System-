@@ -1,6 +1,8 @@
 <?php
 session_start();
 require_once('../config.php');
+require_once('init_schema.php');
+ensureAdminSchema($conn);
 
 // If already logged in as admin, go to dashboard
 if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin') {
@@ -11,24 +13,34 @@ if (isset($_SESSION['role']) && $_SESSION['role'] === 'admin') {
 $error = "";
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $identifier = mysqli_real_escape_string($conn, trim($_POST['identifier']));
-    $password = $_POST['password'];
+    $identifier = trim($_POST['identifier'] ?? '');
+    $password = $_POST['password'] ?? '';
 
     // Check admin credentials
-    $stmt = mysqli_query($conn, "SELECT * FROM admin WHERE email = '$identifier' OR username = '$identifier' LIMIT 1");
-    if ($stmt && $admin = mysqli_fetch_assoc($stmt)) {
-        if (password_verify($password, $admin['password'])) {
-            $_SESSION['user_id'] = $admin['admin_id'];
-            $_SESSION['name'] = $admin['full_name'];
-            $_SESSION['role'] = 'admin';
-            $_SESSION['admin_level'] = $admin['role'];
-            header("Location: dashboard.php");
-            exit;
+    $stmt = mysqli_prepare($conn, "SELECT * FROM admin WHERE email = ? OR username = ? LIMIT 1");
+    if ($stmt) {
+        mysqli_stmt_bind_param($stmt, 'ss', $identifier, $identifier);
+        mysqli_stmt_execute($stmt);
+        $res = mysqli_stmt_get_result($stmt);
+        $admin = $res ? mysqli_fetch_assoc($res) : null;
+        mysqli_stmt_close($stmt);
+
+        if ($admin) {
+            if (password_verify($password, $admin['password'])) {
+                $_SESSION['user_id'] = $admin['admin_id'];
+                $_SESSION['name'] = $admin['full_name'];
+                $_SESSION['role'] = 'admin';
+                $_SESSION['admin_level'] = $admin['role'];
+                header("Location: dashboard.php");
+                exit;
+            } else {
+                $error = "Invalid password. Please check your credentials.";
+            }
         } else {
-            $error = "Invalid password. Please check your credentials.";
+            $error = "No admin account found with that email or username.";
         }
     } else {
-        $error = "No admin account found with that email or username.";
+        $error = "Database error. Please try again.";
     }
 }
 ?>

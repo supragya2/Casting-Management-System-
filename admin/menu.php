@@ -6,6 +6,7 @@ $count_unverified_req = 0;
 $count_designers = 0;
 $count_models = 0;
 $count_designs = 0;
+$count_bookings = 0;
 
 if (isset($conn)) {
     // Unverified requests or invitations
@@ -23,6 +24,9 @@ if (isset($conn)) {
 
     $res = @mysqli_query($conn, "SELECT COUNT(*) FROM design");
     $count_designs = ($res) ? mysqli_fetch_row($res)[0] : 0;
+
+    $res = @mysqli_query($conn, "SELECT COUNT(*) FROM bookings");
+    $count_bookings = ($res) ? mysqli_fetch_row($res)[0] : 0;
 }
 ?>
 <div class="sidebar" style="width: 260px;">
@@ -60,6 +64,10 @@ if (isset($conn)) {
         </a>
         <a href="availability.php" class="<?php if ($page=='availability.php') echo 'active'; ?>">
             <span>Model Availability</span>
+        </a>
+        <a href="bookings.php" class="<?php if ($page=='bookings.php') echo 'active'; ?>">
+            <span>Bookings &amp; Schedule</span>
+            <span class="nav-count"><?php echo $count_bookings; ?></span>
         </a>
         <a href="database.php" class="<?php if ($page=='database.php') echo 'active'; ?>" style="border-top: 1px solid #2a2a2a; margin-top: 6px; padding-top: 12px;">
             <span>Database Explorer</span>

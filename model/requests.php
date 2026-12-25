@@ -35,7 +35,7 @@ $requests = mysqli_query($conn, "
         <div class="empty-state">You haven't requested any designs yet.</div>
     <?php } else { ?>
         <table class="data-table">
-            <tr><th>Designer</th><th>Design</th><th>Status</th><th>Verification</th><th>Sent</th></tr>
+            <tr><th>Designer</th><th>Design</th><th>Status</th><th>Verification</th><th>Sent</th><th></th></tr>
             <?php while ($r = mysqli_fetch_assoc($requests)) { ?>
             <tr>
                 <td><a href="designer_view.php?id=<?php echo $r['designer_id']; ?>"><?php echo $r['designer_name']; ?></a></td>
@@ -49,6 +49,11 @@ $requests = mysqli_query($conn, "
                     <?php } ?>
                 </td>
                 <td><?php echo $r['created_at']; ?></td>
+                <td>
+                    <?php if ($r['status'] === 'accepted') { ?>
+                        <a href="bookings.php?designer_id=<?php echo (int)$r['designer_id']; ?>&design_id=<?php echo (int)$r['design_id']; ?>&source_type=request&source_id=<?php echo (int)$r['request_id']; ?>" class="btn btn-sm btn-dark">Schedule Booking</a>
+                    <?php } else { echo '&mdash;'; } ?>
+                </td>
             </tr>
             <?php } ?>
         </table>

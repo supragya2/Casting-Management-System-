@@ -21,12 +21,14 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
     if ($role == "model") {
         $result = mysqli_query($conn, "SELECT * FROM model WHERE email = '$email'");
     } elseif ($role == "admin") {
-        $result = mysqli_query($conn, "SELECT * FROM admin WHERE email = '$email' OR username = '$email'");
+        require_once(__DIR__ . '/admin/init_schema.php');
+        ensureAdminSchema($conn);
+        $result = mysqli_query($conn, "SELECT * FROM admin WHERE email = '$email' OR username = '$email' LIMIT 1");
     } else {
         $result = mysqli_query($conn, "SELECT * FROM designer WHERE email = '$email'");
     }
 
-    $user = mysqli_fetch_assoc($result);
+    $user = $result ? mysqli_fetch_assoc($result) : null;
 
     if ($user && password_verify($password, $user['password'])) {
 
@@ -40,6 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] == "POST") {
             $_SESSION['user_id'] = $user['admin_id'];
             $_SESSION['name'] = $user['full_name'];
             $_SESSION['role'] = "admin";
+            $_SESSION['admin_level'] = $user['role'];
             header("Location: admin/dashboard.php");
             exit;
         } else {

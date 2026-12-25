@@ -59,6 +59,8 @@ $total_rows = mysqli_num_rows($result);
                         <tr>
                             <th>Model</th>
                             <th>Date</th>
+                            <th>Shooting Time</th>
+                            <th>Location</th>
                             <th>Status</th>
                             <th>Special Limitation / Booking Notes</th>
                             <th>Record ID</th>
@@ -79,6 +81,12 @@ $total_rows = mysqli_num_rows($result);
                             <td>
                                 <strong><?php echo date('F j, Y', strtotime($row['avail_date'])); ?></strong>
                                 <div style="font-size:11px; color:#888;"><?php echo date('l', strtotime($row['avail_date'])); ?></div>
+                            </td>
+                            <td>
+                                <?php echo !empty($row['shoot_time']) ? htmlspecialchars(date('g:i A', strtotime($row['shoot_time']))) : '<span style="color:#999;">All day</span>'; ?>
+                            </td>
+                            <td>
+                                <?php echo !empty($row['location']) ? htmlspecialchars($row['location']) : '<span style="color:#999;">&mdash;</span>'; ?>
                             </td>
                             <td>
                                 <span class="badge badge-<?php echo ($status === 'available') ? 'available' : 'unavailable'; ?>">

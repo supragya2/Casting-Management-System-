@@ -12,6 +12,7 @@ CREATE TABLE designer (
     bio TEXT,
     profile_image VARCHAR(255),
     is_verified TINYINT(1) DEFAULT 0,
+    accepting_applications TINYINT(1) NOT NULL DEFAULT 1,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -29,6 +30,7 @@ CREATE TABLE model (
     bio TEXT,
     profile_image VARCHAR(255),
     is_verified TINYINT(1) DEFAULT 0,
+    accepting_applications TINYINT(1) NOT NULL DEFAULT 1,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -54,8 +56,27 @@ CREATE TABLE model_availability (
     availability_id INT AUTO_INCREMENT PRIMARY KEY,
     model_id INT,
     avail_date DATE,
+    shoot_time TIME DEFAULT NULL,
+    location VARCHAR(255) DEFAULT NULL,
     status VARCHAR(20),
     limitation VARCHAR(255)
+);
+
+CREATE TABLE bookings (
+    booking_id INT AUTO_INCREMENT PRIMARY KEY,
+    designer_id INT NOT NULL,
+    model_id INT NOT NULL,
+    design_id INT DEFAULT NULL,
+    source_type VARCHAR(20) DEFAULT 'direct',
+    source_id INT DEFAULT NULL,
+    shoot_date DATE NOT NULL,
+    shoot_time TIME NOT NULL,
+    location VARCHAR(255) NOT NULL,
+    project_details TEXT,
+    status VARCHAR(20) DEFAULT 'pending',
+    created_by VARCHAR(20) DEFAULT 'designer',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
 );
 
 CREATE TABLE invitation (
@@ -66,6 +87,7 @@ CREATE TABLE invitation (
     description TEXT,
     status VARCHAR(20) DEFAULT 'pending',
     is_verified TINYINT(1) DEFAULT 0,
+    accepting_applications TINYINT(1) NOT NULL DEFAULT 1,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -76,6 +98,7 @@ CREATE TABLE request (
     design_id INT,
     status VARCHAR(20) DEFAULT 'pending',
     is_verified TINYINT(1) DEFAULT 0,
+    accepting_applications TINYINT(1) NOT NULL DEFAULT 1,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 
@@ -91,6 +114,6 @@ CREATE TABLE admin (
 
 -- Default admin account (email: admin@castflow.com | pass: admin123)
 INSERT INTO admin (username, email, password, full_name, role)
-VALUES ('admin', 'admin@castflow.com', '$2y$10$wTfZT4w7w2QxL5c1i4n6m.hCqj5nI7S0fE2m6p0sK4w.fO1d9oQxe', 'Super Administrator', 'superadmin')
+VALUES ('admin', 'admin@castflow.com', '$2y$12$19IG/YLzIvxViro8.LTD0eUvmLT6sWUusdku3ixDajTo.GP4HGBAy', 'Super Administrator', 'superadmin')
 ON DUPLICATE KEY UPDATE username=username;
 

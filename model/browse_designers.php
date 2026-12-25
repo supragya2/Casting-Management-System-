@@ -38,7 +38,13 @@ $designers = mysqli_query($conn, "SELECT * FROM designer ORDER BY designer_id DE
                             <span class="badge badge-verified" style="font-size:10px; margin-left:4px;">✓ Verified</span>
                         <?php } ?>
                     </h3>
-                    <div class="meta"><?php echo $d['experience']; ?></div>
+                    <div class="meta"><?php echo htmlspecialchars($d['experience']); ?></div>
+                    <?php $accepting = !isset($d['accepting_applications']) || (int)$d['accepting_applications'] === 1; ?>
+                    <div style="margin-top:4px;">
+                        <span class="badge <?php echo $accepting ? 'badge-available' : 'badge-unavailable'; ?>">
+                            <?php echo $accepting ? 'Accepting Applications' : 'Applications Closed'; ?>
+                        </span>
+                    </div>
                     <div class="actions">
                         <a href="designer_view.php?id=<?php echo $d['designer_id']; ?>" class="btn btn-sm btn-dark">View Designs</a>
                     </div>
